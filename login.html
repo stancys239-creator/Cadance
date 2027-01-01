@@ -1,1 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Connexion | CADANCE</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  font-family: Arial, sans-serif;
+  background: #101010;
+  color: white;
+  padding: 20px;
+}
+.container {
+  width: 100%;
+  max-width: 390px;
+  background: #1c1c1c;
+  padding: 30px;
+  border-radius: 18px;
+}
+h1 { color: #f5c518; text-align: center; }
+p { color: #aaa; text-align: center; }
+input, button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 13px;
+  border-radius: 8px;
+}
+input { background: #292929; color: white; border: 1px solid #444; }
+button {
+  background: #f5c518;
+  color: black;
+  border: none;
+  font-weight: bold;
+  cursor: pointer;
+}
+#message { font-size: 13px; }
+</style>
+</head>
+<body>
 
+<div class="container">
+  <h1>CADANCE</h1>
+  <p>Connecte-toi à ton univers musical</p>
+
+  <input id="email" type="email" placeholder="Adresse e-mail">
+  <input id="password" type="password" placeholder="Mot de passe">
+
+  <button id="login">Se connecter</button>
+  <button id="signup">Créer un compte</button>
+  <p id="message"></p>
+</div>
+
+<script type="module">
+import { createClient } from
+'https://esm.sh/@supabase/supabase-js@2';
+
+const supabase = createClient(
+  'TON_PROJECT_URL',
+  'TA_PUBLISHABLE_KEY'
+);
+
+const email = document.getElementById('email');
+const password = document.getElementById('password');
+const message = document.getElementById('message');
+
+document.getElementById('login').onclick = async () => {
+  const { error } = await supabase.auth.signInWithPassword({
+    email: email.value.trim(),
+    password: password.value
+  });
+
+  if (error) {
+    message.textContent = error.message;
+  } else {
+    window.location.href = 'dashboard.html';
+  }
+};
+
+document.getElementById('signup').onclick = async () => {
+  const { error } = await supabase.auth.signUp({
+    email: email.value.trim(),
+    password: password.value,
+    options: {
+      emailRedirectTo: window.location.origin + '/login.html'
+    }
+  });
+
+  message.textContent = error
+    ? error.message
+    : 'Vérifie ton e-mail pour confirmer ton inscription.';
+};
+</script>
+
+</body>
+</html>
